@@ -1,0 +1,213 @@
+* {
+    font-family: "Segoe UI";
+    color: #F5F5F7;
+}
+
+QMainWindow#MainWindow {
+    background-color: #101114;
+}
+
+QWidget#Dashboard {
+    background-color: #101114;
+}
+
+QFrame#Sidebar {
+    background-color: #15171B;
+    border-right: 1px solid #292C32;
+}
+
+QLabel#Logo {
+    font-size: 25px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+QLabel#SidebarSubtitle {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #858C98;
+}
+
+QLabel#VersionLabel {
+    font-size: 10px;
+    color: #777E89;
+}
+
+QPushButton#NavigationButton {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 14px;
+    text-align: left;
+    font-size: 13px;
+    color: #9298A3;
+}
+
+QPushButton#NavigationButton:hover {
+    background-color: #22252B;
+    color: #FFFFFF;
+}
+
+QPushButton#NavigationButton:checked {
+    background-color: #252D3B;
+    color: #72A7FF;
+    font-weight: 600;
+}
+
+QLabel#PageTitle {
+    font-size: 27px;
+    font-weight: 700;
+    color: #F5F5F7;
+}
+
+QLabel#PageDescription {
+    font-size: 12px;
+    color: #9298A3;
+}
+
+QFrame#DownloadCard,
+QFrame#StatusCard {
+    background-color: #191C21;
+    border: 1px solid #292D35;
+    border-radius: 13px;
+}
+
+QLabel#SectionTitle {
+    font-size: 17px;
+    font-weight: 650;
+    color: #FFFFFF;
+}
+
+QLabel#FieldLabel {
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 1px;
+    color: #9298A3;
+}
+
+QLineEdit#UrlInput,
+QComboBox#OptionCombo {
+    background-color: #111318;
+    border: 1px solid #30343D;
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 12px;
+    selection-background-color: #416FAE;
+}
+
+QLineEdit#UrlInput:focus,
+QComboBox#OptionCombo:focus {
+    border: 1px solid #72A7FF;
+}
+
+QLineEdit#UrlInput {
+    color: #FFFFFF;
+}
+
+QLineEdit#UrlInput::placeholder {
+    color: #707783;
+}
+
+QComboBox#OptionCombo {
+    color: #F5F5F7;
+}
+
+QComboBox#OptionCombo::drop-down {
+    border: none;
+    width: 28px;
+}
+
+QComboBox#OptionCombo QAbstractItemView {
+    background-color: #202329;
+    color: #FFFFFF;
+    border: 1px solid #353A44;
+    selection-background-color: #354B6C;
+    outline: none;
+    padding: 5px;
+}
+
+QPushButton#DownloadButton {
+    background-color: #72A7FF;
+    color: #101114;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+QPushButton#DownloadButton:hover {
+    background-color: #8AB6FF;
+}
+
+QPushButton#DownloadButton:pressed {
+    background-color: #578CD9;
+}
+
+QLabel#StatusLabel {
+    color: #9298A3;
+    font-size: 12px;
+}
+
+QProgressBar#DownloadProgress {
+    background-color: #30343D;
+    border: none;
+    border-radius: 3px;
+}
+
+QProgressBar#DownloadProgress::chunk {
+    background-color: #72A7FF;
+    border-radius: 3px;
+}
+
+QLabel#InformationLabel {
+    color: #747B86;
+    font-size: 11px;
+}
+
+QMessageBox {
+    background-color: #191C21;
+}
+
+QMessageBox QLabel {
+    color: #F5F5F7;
+    font-size: 12px;
+}
+
+QMessageBox QPushButton {
+    background-color: #72A7FF;
+    color: #101114;
+    border: none;
+    border-radius: 5px;
+    padding: 7px 18px;
+    min-width: 65px;
+    font-weight: 600;
+}
+
+/* Media Preview Widget */
+
+QFrame#MediaPreview {
+    background-color: #191C21;
+    border: 1px solid #2B2F36;
+    border-radius: 12px;
+}
+
+QLabel#MediaThumbnail {
+    background-color: #252930;
+    border: 1px solid #353A43;
+    border-radius: 8px;
+    color: #9298A3;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#MediaTitle {
+    color: #F5F5F7;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QLabel#MediaSecondary {
+    color: #9298A3;
+    font-size: 12px;
+}

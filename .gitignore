@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Application data
+settings.json
+*.db
+*.sqlite3
+
+# Downloaded media
+downloads/*
+!downloads/.gitkeep
+
+# Build files
+build/
+dist/
+*.spec
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
