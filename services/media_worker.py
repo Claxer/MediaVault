@@ -14,20 +14,34 @@ class MediaInfoWorker(QThread):
         self.media_service = MediaService()
 
     def run(self):
+        if self.isInterruptionRequested():
+            return
+
         try:
-            result = self.media_service.get_media_info(
-                self.url
-            )
+            result = self.media_service.get_media_info(self.url)
+
+            if self.isInterruptionRequested():
+                return
+
+            if not isinstance(result, dict):
+                self.failed.emit(
+                    "The media service returned an invalid response."
+                )
+                return
 
             if result.get("success"):
                 self.finished_successfully.emit(result)
-            else:
-                self.failed.emit(
-                    result.get(
-                        "error",
-                        "Unable to retrieve media information."
-                    )
+                return
+
+            self.failed.emit(
+                result.get(
+                    "error",
+                    "Unable to retrieve media information."
                 )
+            )
 
         except Exception as error:
-            self.failed.emit(str(error))
+            if not self.isInterruptionRequested():
+                self.failed.emit(
+                    f"Media information worker failed: {error}"
+                )
