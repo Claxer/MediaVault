@@ -11,9 +11,8 @@ from PySide6.QtWidgets import (
     QStackedWidget,
     QProgressBar,
     QMessageBox,
-    QSizePolicy,
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 
 from core.constants import (
     APP_NAME,
@@ -36,10 +35,12 @@ class MediaVaultWindow(QMainWindow):
         self.media_worker = None
         self.current_media_info = None
 
+        self._closing = False
+        self._allow_close = False
+
         self.setWindowTitle(f"{APP_NAME} - Media Downloader")
         self.resize(WINDOW_DEFAULT_WIDTH, WINDOW_DEFAULT_HEIGHT)
         self.setMinimumSize(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
-
         self.setObjectName("MainWindow")
 
         self.setup_ui()
@@ -237,6 +238,10 @@ class MediaVaultWindow(QMainWindow):
             self.update_quality_options
         )
 
+        self.url_input.textChanged.connect(
+            self.invalidate_current_media_info
+        )
+
         # Get Media Info button
         self.info_button = QPushButton("Get Media Info")
         self.info_button.setObjectName("DownloadButton")
@@ -268,7 +273,9 @@ class MediaVaultWindow(QMainWindow):
         status_title = QLabel("Download Status")
         status_title.setObjectName("SectionTitle")
 
-        self.status_label = QLabel("Ready for your first download.")
+        self.status_label = QLabel(
+            "Ready for your first download."
+        )
         self.status_label.setObjectName("StatusLabel")
 
         self.progress_bar = QProgressBar()
@@ -293,12 +300,32 @@ class MediaVaultWindow(QMainWindow):
         information.setWordWrap(True)
 
         layout.addWidget(information)
-
         layout.addStretch()
 
         return page
 
+    def invalidate_current_media_info(self):
+        if self.current_media_info is None:
+            return
+
+        self.current_media_info = None
+        self.media_preview.clear()
+
+        self.update_quality_options(
+            self.format_combo.currentIndex()
+        )
+
+        self.status_label.setText(
+            "Media URL changed. Retrieve media information again."
+        )
+
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(0)
+
     def update_quality_options(self, index):
+        current_selection = self.quality_combo.currentText()
+
+        self.quality_combo.blockSignals(True)
         self.quality_combo.clear()
 
         if index == 1:
@@ -309,18 +336,77 @@ class MediaVaultWindow(QMainWindow):
                 "192 kbps",
                 "128 kbps",
             ])
-            self.quality_combo.setCurrentText("320 kbps")
-        else:
-            self.quality_combo.addItems([
+
+            if current_selection in [
                 "Best Available",
-                "2160p (4K)",
-                "1440p",
-                "1080p",
-                "720p",
-                "480p",
-                "360p",
-            ])
-            self.quality_combo.setCurrentText("1080p")
+                "320 kbps",
+                "256 kbps",
+                "192 kbps",
+                "128 kbps",
+            ]:
+                self.quality_combo.setCurrentText(
+                    current_selection
+                )
+            else:
+                self.quality_combo.setCurrentText("320 kbps")
+
+        else:
+            available_qualities = []
+
+            if self.current_media_info:
+                available_qualities = (
+                    self.current_media_info.get("video_qualities")
+                    or []
+                )
+
+            if available_qualities:
+                sorted_qualities = sorted(
+                    set(available_qualities),
+                    key=lambda quality: int(
+                        str(quality).replace("p", "")
+                    ),
+                    reverse=True
+                )
+
+                self.quality_combo.addItem("Best Available")
+                self.quality_combo.addItems(sorted_qualities)
+
+                if current_selection in sorted_qualities:
+                    self.quality_combo.setCurrentText(
+                        current_selection
+                    )
+                elif "1080p" in sorted_qualities:
+                    self.quality_combo.setCurrentText("1080p")
+                else:
+                    self.quality_combo.setCurrentIndex(0)
+
+            else:
+                self.quality_combo.addItems([
+                    "Best Available",
+                    "2160p (4K)",
+                    "1440p",
+                    "1080p",
+                    "720p",
+                    "480p",
+                    "360p",
+                ])
+
+                if current_selection in [
+                    "Best Available",
+                    "2160p (4K)",
+                    "1440p",
+                    "1080p",
+                    "720p",
+                    "480p",
+                    "360p",
+                ]:
+                    self.quality_combo.setCurrentText(
+                        current_selection
+                    )
+                else:
+                    self.quality_combo.setCurrentText("1080p")
+
+        self.quality_combo.blockSignals(False)
 
     def get_media_info(self):
         url = self.url_input.text().strip()
@@ -336,6 +422,9 @@ class MediaVaultWindow(QMainWindow):
             self.url_input.setFocus()
             return
 
+        if self._closing:
+            return
+
         if self.media_worker and self.media_worker.isRunning():
             return
 
@@ -343,7 +432,9 @@ class MediaVaultWindow(QMainWindow):
         self.media_preview.clear()
 
         self.info_button.setEnabled(False)
-        self.info_button.setText("Retrieving Media Information...")
+        self.info_button.setText(
+            "Retrieving Media Information..."
+        )
 
         self.status_label.setText(
             "Connecting to media source..."
@@ -372,6 +463,10 @@ class MediaVaultWindow(QMainWindow):
 
         self.media_preview.set_media_info(media_info)
 
+        self.update_quality_options(
+            self.format_combo.currentIndex()
+        )
+
         self.status_label.setText(
             "Media information retrieved successfully."
         )
@@ -380,7 +475,12 @@ class MediaVaultWindow(QMainWindow):
         self.progress_bar.setValue(100)
 
     def on_media_info_failed(self, error):
+        self.current_media_info = None
         self.media_preview.clear()
+
+        self.update_quality_options(
+            self.format_combo.currentIndex()
+        )
 
         self.status_label.setText(
             "Unable to retrieve media information."
@@ -396,15 +496,19 @@ class MediaVaultWindow(QMainWindow):
         )
 
     def on_media_worker_finished(self):
-        self.info_button.setEnabled(True)
-        self.info_button.setText("Get Media Info")
-
         worker = self.sender()
 
         if worker:
             worker.deleteLater()
 
-        self.media_worker = None
+        if self.media_worker is worker:
+            self.media_worker = None
+
+        if self._closing:
+            return
+
+        self.info_button.setEnabled(True)
+        self.info_button.setText("Get Media Info")
 
     def handle_download(self):
         QMessageBox.information(
@@ -436,9 +540,54 @@ class MediaVaultWindow(QMainWindow):
         return page
 
     def closeEvent(self, event):
-        if self.media_worker and self.media_worker.isRunning():
-            self.media_worker.requestInterruption()
-            self.media_worker.quit()
-            self.media_worker.wait()
+        if self._allow_close:
+            event.accept()
+            return
 
-        event.accept()
+        event.ignore()
+
+        if self._closing:
+            return
+
+        self._closing = True
+
+        self.setEnabled(False)
+        self.status_label.setText(
+            "Waiting for background tasks to finish..."
+        )
+
+        workers = [
+            self.media_worker,
+            self.media_preview.thumbnail_worker,
+        ]
+
+        for worker in workers:
+            if worker and worker.isRunning():
+                worker.requestInterruption()
+
+        QTimer.singleShot(
+            100,
+            self._check_background_workers
+        )
+
+    def _check_background_workers(self):
+        workers = [
+            self.media_worker,
+            self.media_preview.thumbnail_worker,
+        ]
+
+        active_workers = [
+            worker
+            for worker in workers
+            if worker and worker.isRunning()
+        ]
+
+        if active_workers:
+            QTimer.singleShot(
+                100,
+                self._check_background_workers
+            )
+            return
+
+        self._allow_close = True
+        self.close()
